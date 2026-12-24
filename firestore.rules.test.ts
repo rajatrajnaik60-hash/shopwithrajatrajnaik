@@ -1,0 +1,103 @@
+/**
+ * Firestore Security Rules Test Specification (Dirty Dozen Verification)
+ * Verifies all 12 adversarial payloads against the rules contract.
+ */
+
+export const DIRTY_DOZEN_CASES = [
+  {
+    id: 1,
+    name: 'State Shortcut Order',
+    path: '/orders/ord_1',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    reason: 'orderStatus !== "Payment Pending" or paymentStatus !== "pending" or verificationStatus !== "unverified"',
+  },
+  {
+    id: 2,
+    name: 'Ghost Field Shadow Injection',
+    path: '/orders/ord_1',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    reason: 'Extra field isAdminApproved fails keys().hasOnly() guard',
+  },
+  {
+    id: 3,
+    name: 'Guest PII Read Attempt',
+    path: '/orders/ord_guest_1',
+    operation: 'get',
+    expected: 'PERMISSION_DENIED',
+    reason: 'Unauthenticated or non-owner reads are denied on orders',
+  },
+  {
+    id: 4,
+    name: 'Unverified Email Owner Spoof',
+    path: '/orders/ord_user_1',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    reason: 'isVerifiedUser() requires request.auth.token.email_verified == true',
+  },
+  {
+    id: 5,
+    name: 'Admin Email Spoof',
+    path: '/ownerPaymentMethods/upi',
+    operation: 'get',
+    expected: 'PERMISSION_DENIED',
+    reason: 'isAdmin() enforces email_verified == true alongside email match',
+  },
+  {
+    id: 6,
+    name: 'Self-Assigned Admin Escalation',
+    path: '/admins/attacker_uid',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    reason: 'admins collection is strictly isAdmin()-writable',
+  },
+  {
+    id: 7,
+    name: 'Customer Payment Self-Confirmation',
+    path: '/payments/pay_1',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    reason: 'payments update is strictly isAdmin()-only',
+  },
+  {
+    id: 8,
+    name: 'Orphan Order Item',
+    path: '/orders/nonexistent_order/items/item_1',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    reason: 'existsAfter(/orders/$(orderId)) fails when parent order does not exist',
+  },
+  {
+    id: 9,
+    name: 'Oversized ID Poisoning',
+    path: '/orders/' + 'a'.repeat(1500),
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    reason: 'isValidId(orderId) enforces <= 128 chars and ^[a-zA-Z0-9_\\-]+$',
+  },
+  {
+    id: 10,
+    name: 'Contact Message Status Forgery',
+    path: '/contactMessages/msg_1',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    reason: 'Public create locks status == "new"',
+  },
+  {
+    id: 11,
+    name: 'Inactive Coupon Enumeration',
+    path: '/coupons/secret_coupon',
+    operation: 'get',
+    expected: 'PERMISSION_DENIED',
+    reason: 'Non-admin read requires existing().active == true',
+  },
+  {
+    id: 12,
+    name: 'Client Timestamp Tampering',
+    path: '/orders/ord_2',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    reason: 'createdAt == request.time and updatedAt == request.time enforced',
+  },
+];

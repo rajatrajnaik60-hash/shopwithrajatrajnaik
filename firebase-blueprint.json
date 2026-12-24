@@ -1,0 +1,410 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product sold in Shop with Rajatraj Naik",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 180, "pattern": "^[a-z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "price": { "type": "number" },
+        "compareAtPrice": { "type": "number" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "highlights": { "type": "array" },
+        "variations": { "type": "array" },
+        "sizes": { "type": "array" },
+        "images": { "type": "array", "maxItems": 5 },
+        "stock": { "type": "integer" },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "featured": { "type": "boolean" },
+        "trending": { "type": "boolean" },
+        "newArrival": { "type": "boolean" },
+        "bestSeller": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "categoryId", "categoryName", "price", "description", "images", "stock", "sku", "active", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 500 },
+        "displayOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "description", "displayOrder", "active", "createdAt", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["percentage", "fixed"] },
+        "value": { "type": "number" },
+        "minOrder": { "type": "number" },
+        "maxDiscount": { "type": "number" },
+        "usageLimit": { "type": "integer" },
+        "usedCount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "type", "value", "minOrder", "maxDiscount", "usageLimit", "usedCount", "active", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public store configuration and policy settings",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "supportPhone": { "type": "string", "maxLength": 30 },
+        "flatShipping": { "type": "number" },
+        "freeShippingThreshold": { "type": "number" },
+        "gstRate": { "type": "number" },
+        "deliveryEstimate": { "type": "string", "maxLength": 120 },
+        "returnPolicy": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeName", "tagline", "supportEmail", "supportPhone", "flatShipping", "freeShippingThreshold", "gstRate", "deliveryEstimate", "returnPolicy", "updatedAt"]
+    },
+    "PublicPaymentOption": {
+      "title": "PublicPaymentOption",
+      "description": "Sanitized public UPI payment options",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "payeeName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "qrImageUrl": { "type": "string", "maxLength": 500 },
+        "upiEnabled": { "type": "boolean" },
+        "gatewayEnabled": { "type": "boolean" },
+        "gatewayProvider": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["upiId", "payeeName", "upiEnabled", "updatedAt"]
+    },
+    "OwnerPaymentMethod": {
+      "title": "OwnerPaymentMethod",
+      "description": "Owner private UPI configuration (admin only)",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "payeeName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "qrImageUrl": { "type": "string", "maxLength": 500 },
+        "upiEnabled": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["upiId", "payeeName", "upiEnabled", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order record",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerRef": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "customerMobile": { "type": "string", "pattern": "^[6-9][0-9]{9}$" },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "shippingAddress": { "type": "object" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "gstAmount": { "type": "number" },
+        "shippingCharge": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "itemCount": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["upi"] },
+        "paymentReference": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "orderStatus": { "type": "string", "enum": ["Payment Pending", "Processing", "Shipped", "Out for Delivery", "Delivered", "Cancelled", "Refunded"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "verificationStatus": { "type": "string", "enum": ["unverified", "verified", "rejected"] },
+        "policyAccepted": { "type": "boolean" },
+        "courierName": { "type": "string", "maxLength": 120 },
+        "trackingNumber": { "type": "string", "maxLength": 120 },
+        "deliveryEstimate": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerRef", "customerName", "customerMobile", "shippingAddress", "subtotal", "discount", "gstAmount", "shippingCharge", "totalAmount", "itemCount", "paymentMethod", "paymentReference", "orderStatus", "paymentStatus", "verificationStatus", "policyAccepted", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item belonging to an order",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "variation": { "type": "string", "maxLength": 80 },
+        "quantity": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "productId", "productName", "quantity", "unitPrice", "lineTotal", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "UPI payment record for an order",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerRef": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["upi"] },
+        "upiId": { "type": "string", "maxLength": 120 },
+        "paymentReference": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "verificationStatus": { "type": "string", "enum": ["unverified", "verified", "rejected"] },
+        "verifiedBy": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "customerRef", "amount", "method", "paymentReference", "status", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "PaymentStatusPublic": {
+      "title": "PaymentStatusPublic",
+      "description": "Non-PII verification status lookup for an order ID",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "orderStatus": { "type": "string", "enum": ["Payment Pending", "Processing", "Shipped", "Out for Delivery", "Delivered", "Cancelled", "Refunded"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "verificationStatus": { "type": "string", "enum": ["unverified", "verified", "rejected"] },
+        "courierName": { "type": "string", "maxLength": 120 },
+        "trackingNumber": { "type": "string", "maxLength": 120 },
+        "deliveryEstimate": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "orderStatus", "paymentStatus", "verificationStatus", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Customer contact inquiry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "mobile": { "type": "string", "maxLength": 20 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "in_progress", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Optional Google-linked customer profile for cross-device sync",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "mobile": { "type": "string", "maxLength": 20 },
+        "wishlistIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "UserAddress": {
+      "title": "UserAddress",
+      "description": "Saved Indian delivery address for a linked Google user",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mobile": { "type": "string", "pattern": "^[6-9][0-9]{9}$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "houseFlat": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "areaStreet": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "pincode": { "type": "string", "pattern": "^[1-9][0-9]{5}$" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "mobile", "houseFlat", "areaStreet", "city", "state", "pincode", "isDefault", "createdAt", "updatedAt"]
+    },
+    "CustomerRecord": {
+      "title": "CustomerRecord",
+      "description": "Customer directory record for admin and CRM",
+      "type": "object",
+      "properties": {
+        "customerRef": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "mobile": { "type": "string", "maxLength": 20 },
+        "totalOrders": { "type": "integer" },
+        "totalSpent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerRef", "name", "createdAt", "updatedAt"]
+    },
+    "InventoryLog": {
+      "title": "InventoryLog",
+      "description": "Admin inventory stock adjustment log",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "delta": { "type": "integer" },
+        "previousStock": { "type": "integer" },
+        "newStock": { "type": "integer" },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "actorUid": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "delta", "previousStock", "newStock", "reason", "actorUid", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Admin security and operational audit log",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "actorUid": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "targetType", "summary", "actorUid", "createdAt"]
+    },
+    "PaymentEvent": {
+      "title": "PaymentEvent",
+      "description": "Payment verification or gateway event log",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "paymentId": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "eventType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 500 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "paymentId", "eventType", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin UID document",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["owner", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "Media": {
+      "title": "Media",
+      "description": "Optimized compressed product and UPI QR image backup",
+      "type": "object",
+      "properties": {
+        "dataUrl": { "type": "string", "minLength": 20, "maxLength": 750000 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/jpg", "image/png", "image/webp"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dataUrl", "mimeType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable product catalog, admin writable"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable categories, admin writable"
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Active coupons publicly readable, admin full access"
+    },
+    "/storeSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Public store settings, admin writable"
+    },
+    "/publicPaymentOptions/{optionId}": {
+      "schema": { "$ref": "#/entities/PublicPaymentOption" },
+      "description": "Sanitized public UPI options, admin writable"
+    },
+    "/ownerPaymentMethods/{methodId}": {
+      "schema": { "$ref": "#/entities/OwnerPaymentMethod" },
+      "description": "Admin-only owner UPI configuration"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Validated order create for guest/cust/verified owner; read/update locked to owner or admin"
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Order line items subcollection"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "UPI payment records locked to pending/unverified on create; admin confirms"
+    },
+    "/paymentStatuses/{orderId}": {
+      "schema": { "$ref": "#/entities/PaymentStatusPublic" },
+      "description": "Non-PII single-document order status lookup by exact orderId"
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Public create for contact inquiries, admin-only read/update/delete"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Optional Google-linked user profile"
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/UserAddress" },
+      "description": "Saved Indian addresses for Google-linked users"
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/CustomerRecord" },
+      "description": "Customer directory records"
+    },
+    "/inventoryLogs/{logId}": {
+      "schema": { "$ref": "#/entities/InventoryLog" },
+      "description": "Admin-only inventory adjustment logs"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Admin-only security audit logs"
+    },
+    "/paymentEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/PaymentEvent" },
+      "description": "Admin-only payment verification events"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role assignment documents"
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/Media" },
+      "description": "Write-once compressed media documents referenced by product images"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Shop with Rajatraj Naik",
+  "description": "Curated Indian editorial storefront featuring studio-crafted homeware, apparel, and everyday carry with prepaid UPI checkout.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
